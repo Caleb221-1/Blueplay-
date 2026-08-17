@@ -1,0 +1,93 @@
+let demoBalance = 1000;
+
+let selectedTeam = null;
+let selectedOdd = null;
+
+const balanceElement = document.getElementById("demoBalance");
+const selectedBetElement = document.getElementById("selectedBet");
+const stakeInput = document.getElementById("stake");
+const possibleReturnElement = document.getElementById("possibleReturn");
+const placeBetButton = document.getElementById("placeBet");
+
+const oddButtons = document.querySelectorAll(".odd");
+
+// Select an odd
+oddButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        // Remove previous selection
+        oddButtons.forEach(btn => {
+            btn.classList.remove("selected");
+        });
+
+        // Select this button
+        button.classList.add("selected");
+
+        selectedTeam = button.dataset.team;
+        selectedOdd = Number(button.dataset.odd);
+
+        selectedBetElement.textContent =
+            `${selectedTeam} @ ${selectedOdd}`;
+
+        calculateReturn();
+    });
+});
+
+// Calculate possible return
+stakeInput.addEventListener("input", calculateReturn);
+
+function calculateReturn() {
+
+    const stake = Number(stakeInput.value);
+
+    if (!selectedOdd || !stake) {
+        possibleReturnElement.textContent = "0";
+        return;
+    }
+
+    const possibleReturn = stake * selectedOdd;
+
+    possibleReturnElement.textContent =
+        possibleReturn.toFixed(2);
+}
+
+// Place demo bet
+placeBetButton.addEventListener("click", () => {
+
+    const stake = Number(stakeInput.value);
+
+    if (!selectedTeam || !selectedOdd) {
+        alert("Please select an odd first.");
+        return;
+    }
+
+    if (!stake || stake <= 0) {
+        alert("Please enter a valid demo stake.");
+        return;
+    }
+
+    if (stake > demoBalance) {
+        alert("You don't have enough demo credits.");
+        return;
+    }
+
+    // Deduct demo credits
+    demoBalance -= stake;
+
+    // Update balance
+    balanceElement.textContent = demoBalance.toFixed(2);
+
+    const possibleReturn = stake * selectedOdd;
+
+    alert(
+        `Demo bet placed!\n\n` +
+        `Selection: ${selectedTeam}\n` +
+        `Odds: ${selectedOdd}\n` +
+        `Stake: ${stake} credits\n` +
+        `Possible return: ${possibleReturn.toFixed(2)} credits`
+    );
+
+    // Reset stake
+    stakeInput.value = "";
+    possibleReturnElement.textContent = "0";
+});

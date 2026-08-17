@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Betting Demo</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #111827;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 18px 20px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 700px;
+            margin: 25px auto;
+        }
+
+        .match {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .match h2 {
+            font-size: 28px;
+            margin-bottom: 22px;
+        }
+
+        .bet-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .bet-button {
+            border: none;
+            background: #e5e7eb;
+            color: #111827;
+            padding: 25px 10px;
+            border-radius: 14px;
+            font-size: 21px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .bet-button:hover {
+            background: #d1d5db;
+        }
+
+        .bet-button.selected {
+            background: #047857;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .bet-slip {
+            background: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.08);
+        }
+
+        .bet-slip h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        #selection {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            font-size: 19px;
+            line-height: 1.7;
+        }
+
+        #selection.empty {
+            color: #666;
+        }
+
+        .selection-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #ddd;
+    padding: 7px 0;
+}
+
+.selection-row:last-child {
+    border-bottom: none;
+}
+
+        .amount-label {
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        #amount {
+            width: 100%;
+            padding: 18px;
+            font-size: 24px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        #amount:focus {
+            border-color: #047857;
+        }
+
+        .place-bet {
+            width: 100%;
+            padding: 20px;
+            background: #111827;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .place-bet:hover {
+            background: #1f2937;
+        }
+
+        #bet-result {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        #bet-result.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        #bet-result.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 16px;
+        }
+
+        @media (max-width: 550px) {
+            .match h2 {
+                font-size: 27px;
+            }
+
+            .bet-options {
+                gap: 8px;
+            }
+
+            .bet-button {
+                padding: 22px 5px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    Betting Demo
+</header>
+
+<div class="container">
+
+    <!-- Manchester United vs Chelsea -->
+    <div class="match">
+        <h2>Manchester United vs Chelsea</h2>
+
+        <div class="bet-options">
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Manchester United', '2.10')">
+                Man United<br>
+                2.10
+            </button>
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Draw', '3.20')">
+                Draw<br>
+                3.20
+            </button>
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Chelsea', '2.80')">
+                Chelsea<br>
+                2.80
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- Arsenal vs Liverpool -->
+    <div class="match">
+        <h2>Arsenal vs Liverpool</h2>
+
+        <div class="bet-options">
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Arsenal', '2.00')">
+                Arsenal<br>
+                2.00
+            </button>
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Draw', '3.40')">
+                Draw<br>
+                3.40
+            </button>
+
+            <button
+                class="bet-button"
+                onclick="selectBet(this, 'Liverpool', '2.50')">
+                Liverpool<br>
+                2.50
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- Bet Slip -->
+    <div class="bet-slip">
+
+        <h2>Bet Slip</h2>
+
+        <div id="selection" class="empty">
+            No selection yet.
+        </div>
+
+        <label class="amount-label">
+            Bet Amount
+        </label>
+
+        <input
+            type="number"
+            id="amount"
+            value="1000"
+            min="1"
+            placeholder="Enter amount">
+
+        <button
+            class="place-bet"
+            onclick="placeBet()">
+            Place Demo Bet
+        </button>
+
+        <div id="bet-result"></div>
+
+    </div>
+
+</div>
+
+<footer>
+    BettingDemo © 2026
+</footer>
+
+
+<script>
+    let selectedBet = "";
+    let selectedOdds = "";
+
+
+    // Select a betting option
+    function selectBet(button, team, odds) {
+
+        // Remove selection from every button
+        const buttons = document.querySelectorAll(".bet-button");
+
+        buttons.forEach(function(btn) {
+            btn.classList.remove("selected");
+        });
+
+
+        // Highlight selected button
+        button.classList.add("selected");
+
+
+        // Save selection
+        selectedBet = team;
+        selectedOdds = odds;
+
+
+        // Update Bet Slip
+        const selection = document.getElementById("selection");
+
+        selection.classList.remove("empty");
+
+        selection.innerHTML = `
+            <div class="selection-row">
+                <strong>Selected Team</strong>
+                <span>${selectedBet}</span>
+            </div>
+
+            <div class="selection-row">
+                <strong>Odds</strong>
+                <span>${selectedOdds}</span>
+            </div>
+        `;
+
+
+        // Clear previous result
+        const result = document.getElementById("bet-result");
+
+        result.style.display = "none";
+        result.innerHTML = "";
+        result.className = "";
+    }
+
+
+
+    // Place demo bet
+    function placeBet() {
+
+        const amountInput = document.getElementById("amount");
+        const result = document.getElementById("bet-result");
+
+        const amount = Number(amountInput.value);
+
+
+        // No team selected
+        if (selectedBet === "") {
+
+            result.className = "error";
+            result.style.display = "block";
+
+            result.innerHTML = `
+                <strong>⚠ Please select a team first.</strong>
+            `;
+
+            return;
+        }
+
+
+        // Invalid amount
+        if (!amount || amount <= 0) {
+
+            result.className = "error";
+            result.style.display = "block";
+
+            result.innerHTML = `
+                <strong>⚠ Please enter a valid bet amount.</strong>
+            `;
+
+            return;
+        }
+
+
+        // Calculate possible return
+        const possibleReturn = amount * Number(selectedOdds);
+
+
+        // Show success message
+        result.className = "success";
+        result.style.display = "block";
+
+        result.innerHTML = `
+            <strong>✓ Demo Bet Placed!</strong>
+
+            <br><br>
+
+            <strong>Selection:</strong>
+            ${selectedBet}
+
+            <br>
+
+            <strong>Odds:</strong>
+            ${selectedOdds}
+
+            <br>
+
+            <strong>Stake:</strong>
+            ₦${amount.toLocaleString()}
+
+            <br>
+
+            <strong>Possible Return:</strong>
+            ₦${possibleReturn.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}
+        `;
+    }
+</script>
+
+</body>
+</html>
